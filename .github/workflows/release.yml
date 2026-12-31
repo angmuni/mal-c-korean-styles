@@ -1,0 +1,17 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/package.sh "$GITHUB_REPOSITORY"
+      - name: 생성 파일이 원본과 일치하는지 확인
+        run: git diff --exit-code
+      - run: gh release create "$GITHUB_REF_NAME" dist/get.ps1 dist/get.sh dist/mal-c-korean-styles.tar.gz --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
