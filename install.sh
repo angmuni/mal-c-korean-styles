@@ -9,7 +9,10 @@ defaultStyle="mal-c-embedded-sw"
 mode="install"
 claudeDir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 codexDir="${CODEX_HOME:-$HOME/.codex}"
-geminiDir="$HOME/.gemini"
+geminiDirs=("$HOME/.gemini")
+# Gemini CLI는 GEMINI_CLI_HOME이 있으면 그 아래의 .gemini를 읽습니다. Antigravity는 ~/.gemini를 읽습니다.
+if [ -n "${GEMINI_CLI_HOME:-}" ] && [ "${GEMINI_CLI_HOME%/}" != "${HOME%/}" ]; then geminiDirs+=("${GEMINI_CLI_HOME%/}/.gemini"); fi
+geminiMaxBytes=24000 # Antigravity는 규칙 파일에서 이 크기를 넘는 부분을 읽지 않습니다.
 startMark="<!-- mal-c:start -->"
 endMark="<!-- mal-c:end -->"
 
@@ -147,7 +150,9 @@ if [ "$mode" = "uninstall" ]; then
   updateSettings ""
   for source in "$rootDir"/output-styles/*.md; do rm -f "$claudeDir/output-styles/$(basename "$source")"; done
   rm -f "$claudeDir/rules/mal-c.md"
-  for file in "$codexDir/AGENTS.md" "$codexDir/AGENTS.override.md" "$geminiDir/GEMINI.md"; do
+  blockFiles=("$codexDir/AGENTS.md" "$codexDir/AGENTS.override.md")
+  for geminiDir in "${geminiDirs[@]}"; do blockFiles+=("$geminiDir/GEMINI.md"); done
+  for file in "${blockFiles[@]}"; do
     if [ -f "$file" ] && grep -qF "$startMark" "$file"; then updateBlock "$file"; fi
   done
   info "MAL-C를 제거했습니다. 백업 파일(*.mal-c.bak)은 남겨 두었습니다."
@@ -166,10 +171,16 @@ if [ -d "$codexDir" ]; then
 else
   info "Codex: $codexDir 폴더가 없어서 건너뛰었습니다."
 fi
-if [ -d "$geminiDir" ]; then
+for geminiDir in "${geminiDirs[@]}"; do
+  if [ ! -d "$geminiDir" ]; then
+    info "Antigravity, Gemini CLI: $geminiDir 폴더가 없어서 건너뛰었습니다."
+    continue
+  fi
   updateBlock "$geminiDir/GEMINI.md" "$rootDir/instructions/$styleName.md"
   info "Antigravity, Gemini CLI: $geminiDir/GEMINI.md에 지침을 넣었습니다."
-else
-  info "Antigravity, Gemini CLI: $geminiDir 폴더가 없어서 건너뛰었습니다."
-fi
+  fileBytes="$(($(wc -c < "$geminiDir/GEMINI.md")))"
+  if [ "$fileBytes" -gt "$geminiMaxBytes" ]; then
+    info "경고: 이 파일은 ${fileBytes}바이트입니다. Antigravity는 ${geminiMaxBytes}바이트를 넘는 부분을 읽지 않으므로, 기존 내용을 줄이세요." >&2
+  fi
+done
 info "실행 중인 도구를 다시 시작하면 적용됩니다."

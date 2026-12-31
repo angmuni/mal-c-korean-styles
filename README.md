@@ -77,7 +77,7 @@ curl -fsSL https://github.com/angmuni/mal-c-korean-styles/releases/latest/downlo
 - **기존 내용:** 지우지 않습니다. `settings.json`, `AGENTS.md`, `GEMINI.md`가 이미 있으면 처음 바꾸기 전에 같은 폴더에 `settings.json.mal-c.bak`처럼 백업합니다.
 - **추가한 부분:** `AGENTS.md`와 `GEMINI.md`에서는 `<!-- mal-c:start -->`와 `<!-- mal-c:end -->` 사이가 추가한 내용입니다. 다시 설치하면 이 부분만 바뀝니다.
 - **Codex의 다른 파일:** 내용이 있는 `~/.codex/AGENTS.override.md`가 있으면 Codex가 `AGENTS.md`를 읽지 않으므로, 그 파일에 추가합니다.
-- **폴더를 바꾼 경우:** 환경 변수 `CLAUDE_CONFIG_DIR`이나 `CODEX_HOME`을 설정했으면 `~/.claude`나 `~/.codex` 대신 그 폴더에 설치합니다.
+- **폴더를 바꾼 경우:** 환경 변수 `CLAUDE_CONFIG_DIR`이나 `CODEX_HOME`을 설정했으면 `~/.claude`나 `~/.codex` 대신 그 폴더에 설치합니다. `GEMINI_CLI_HOME`을 설정했으면 `~/.gemini`와 `GEMINI_CLI_HOME` 아래의 `.gemini` 폴더에 모두 설치합니다.
 - **제거할 때:** 위에서 만들거나 추가한 내용을 지우고, 백업 파일은 남겨 둡니다.
 
 macOS와 Linux에서 `settings.json`이 이미 있으면 `jq`, `node`, `python3` 중 하나가 필요합니다.
@@ -88,8 +88,8 @@ macOS와 Linux에서 `settings.json`이 이미 있으면 `jq`, `node`, `python3`
 
 다음 경우에는 지침이 일부만 적용되거나 적용되지 않을 수 있습니다.
 
-- **Antigravity에서 `GEMINI.md`가 24,000바이트를 넘는 경우:** Antigravity가 넘는 부분을 잘라 냅니다. MAL-C 전문은 약 14,300~16,000바이트이므로, 기존 내용이 8,000바이트를 넘으면 설치한 뒤 파일 크기를 확인하세요.
-- **Gemini CLI의 폴더나 파일 이름을 바꾼 경우:** 스크립트는 환경 변수 `GEMINI_CLI_HOME`과 Gemini CLI 설정에서 바꾼 지침 파일 이름을 확인하지 않습니다. 이때는 `instructions/`의 내용을 실제로 쓰는 파일에 직접 넣으세요.
+- **Antigravity에서 `GEMINI.md`가 24,000바이트를 넘는 경우:** Antigravity가 넘는 부분을 잘라 냅니다. MAL-C 전문은 약 14,300~16,000바이트이므로, 기존 내용이 8,000바이트를 넘으면 제한을 넘을 수 있습니다. 설치한 뒤 제한을 넘으면 스크립트가 경고를 표시합니다.
+- **Gemini CLI의 지침 파일 이름을 바꾼 경우:** 스크립트는 Gemini CLI 설정에서 바꾼 파일 이름을 확인하지 않습니다. 이때는 `instructions/`의 내용을 실제로 쓰는 파일에 직접 넣으세요.
 
 ChatGPT, Claude 앱, Gemini 앱은 스크립트로 설치할 수 없습니다. 휴대폰 앱도 마찬가지이므로 아래 방법으로 직접 넣어야 합니다.
 

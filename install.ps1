@@ -9,7 +9,13 @@ $ErrorActionPreference = 'Stop'
 $rootDir = $PSScriptRoot
 $claudeDir = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $env:USERPROFILE '.claude' }
 $codexDir = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }
-$geminiDir = Join-Path $env:USERPROFILE '.gemini'
+$geminiDirs = @(Join-Path $env:USERPROFILE '.gemini')
+# Gemini CLI는 GEMINI_CLI_HOME이 있으면 그 아래의 .gemini를 읽습니다. Antigravity는 사용자 폴더의 .gemini를 읽습니다.
+if ($env:GEMINI_CLI_HOME) {
+  $cliDir = [IO.Path]::Combine($env:GEMINI_CLI_HOME, '.gemini')
+  if ([IO.Path]::GetFullPath($cliDir) -ne [IO.Path]::GetFullPath($geminiDirs[0])) { $geminiDirs += $cliDir }
+}
+$geminiMaxBytes = 24000 # Antigravity는 규칙 파일에서 이 크기를 넘는 부분을 읽지 않습니다.
 $startMark = '<!-- mal-c:start -->'
 $endMark = '<!-- mal-c:end -->'
 $defaultStyle = 'mal-c-embedded-sw'
@@ -99,7 +105,7 @@ if (-not $Style) { $Style = if ($Uninstall) { $defaultStyle } else { Select-Styl
 $styleFile = Join-Path $rootDir "output-styles\$Style.md"
 if (-not (Test-Path -LiteralPath $styleFile)) { throw "output-styles 폴더에 $Style.md가 없습니다." }
 $styleFiles = Get-ChildItem -LiteralPath (Join-Path $rootDir 'output-styles') -Filter *.md
-$geminiFile = Join-Path $geminiDir 'GEMINI.md'
+$geminiFiles = @($geminiDirs | ForEach-Object { [IO.Path]::Combine($_, 'GEMINI.md') })
 
 # Codex는 AGENTS.override.md에 내용이 있으면 AGENTS.md를 읽지 않습니다.
 $agentsFile = Join-Path $codexDir 'AGENTS.md'
@@ -110,7 +116,7 @@ if ($Uninstall) {
   Update-Settings ''
   $targets = @($styleFiles | ForEach-Object { Join-Path $claudeDir "output-styles\$($_.Name)" }) + (Join-Path $claudeDir 'rules\mal-c.md')
   foreach ($target in $targets) { if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Force } }
-  foreach ($file in $agentsFile, $overrideFile, $geminiFile) {
+  foreach ($file in @($agentsFile, $overrideFile) + $geminiFiles) {
     if ((Test-Path -LiteralPath $file) -and (Read-Utf8 $file).Contains($startMark)) { Update-Block $file '' }
   }
   Write-Host 'MAL-C를 제거했습니다. 백업 파일(*.mal-c.bak)은 남겨 두었습니다.'
@@ -128,8 +134,17 @@ if (Test-Path -LiteralPath $codexDir) {
   Update-Block $codexFile $instructionFile
   Write-Host "Codex: $codexFile 파일에 지침을 넣었습니다."
 } else { Write-Host "Codex: $codexDir 폴더가 없어서 건너뛰었습니다." }
-if (Test-Path -LiteralPath $geminiDir) {
+foreach ($geminiFile in $geminiFiles) {
+  $geminiDir = Split-Path -Parent $geminiFile
+  if (-not (Test-Path -LiteralPath $geminiDir)) {
+    Write-Host "Antigravity, Gemini CLI: $geminiDir 폴더가 없어서 건너뛰었습니다."
+    continue
+  }
   Update-Block $geminiFile $instructionFile
   Write-Host "Antigravity, Gemini CLI: $geminiFile 파일에 지침을 넣었습니다."
-} else { Write-Host "Antigravity, Gemini CLI: $geminiDir 폴더가 없어서 건너뛰었습니다." }
+  $fileBytes = (Get-Item -LiteralPath $geminiFile).Length
+  if ($fileBytes -gt $geminiMaxBytes) {
+    Write-Warning "이 파일은 ${fileBytes}바이트입니다. Antigravity는 ${geminiMaxBytes}바이트를 넘는 부분을 읽지 않으므로, 기존 내용을 줄이세요."
+  }
+}
 Write-Host '실행 중인 도구를 다시 시작하면 적용됩니다.'
