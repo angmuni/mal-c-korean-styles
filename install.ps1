@@ -1,7 +1,7 @@
 ﻿# MAL-C(말씨) 전역 설치 스크립트 (Windows PowerShell 5.1 이상)
 # 사용법: powershell -ExecutionPolicy Bypass -File install.ps1 [-Style 스타일이름] [-Uninstall]
 param(
-  [ValidatePattern('^[a-z0-9-]+$')][string]$Style = 'mal-c-embedded-sw',
+  [ValidatePattern('^[a-z0-9-]*$')][string]$Style = '',
   [switch]$Uninstall
 )
 $ErrorActionPreference = 'Stop'
@@ -12,6 +12,7 @@ $codexDir = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERP
 $geminiDir = Join-Path $env:USERPROFILE '.gemini'
 $startMark = '<!-- mal-c:start -->'
 $endMark = '<!-- mal-c:end -->'
+$defaultStyle = 'mal-c-embedded-sw'
 
 function Read-Utf8([string]$path) { [IO.File]::ReadAllText($path) }
 function Write-Utf8([string]$path, [string]$text) {
@@ -65,6 +66,36 @@ function Update-Block([string]$file, [string]$source) {
   Write-Utf8 $file $text
 }
 
+# 지금 등록된 mal-c 스타일을 찾습니다. 없으면 기본 스타일을 돌려줍니다.
+function Find-CurrentStyle {
+  $file = Join-Path $claudeDir 'settings.json'
+  if ((Test-Path -LiteralPath $file) -and (Read-Utf8 $file) -match '"outputStyle"\s*:\s*"(mal-c-[a-z0-9-]*)"') {
+    $current = $Matches[1]
+    if (Test-Path -LiteralPath (Join-Path $rootDir "output-styles\$current.md")) { return $current }
+  }
+  return $defaultStyle
+}
+
+# 번호로 스타일을 고릅니다. 입력받을 수 없는 환경에서는 묻지 않고 현재 스타일을 씁니다.
+function Select-Style {
+  $current = Find-CurrentStyle
+  if ([Console]::IsInputRedirected) { return $current }
+  $files = @(Get-ChildItem -LiteralPath (Join-Path $rootDir 'output-styles') -Filter *.md | Sort-Object BaseName)
+  Write-Host '설치할 스타일을 고르세요.'
+  for ($index = 0; $index -lt $files.Count; $index++) {
+    $description = [regex]::Match((Read-Utf8 $files[$index].FullName), '(?m)^description: *(.+?)\r?$').Groups[1].Value
+    Write-Host "  $($index + 1)) $($files[$index].BaseName)"
+    Write-Host "     $description"
+  }
+  while ($true) {
+    $answer = "$(Read-Host "번호를 입력하세요. Enter만 누르면 $current 스타일을 설치합니다")".Trim()
+    if (-not $answer) { return $current }
+    if ($answer -match '^[1-9]$' -and [int]$answer -le $files.Count) { return $files[[int]$answer - 1].BaseName }
+    Write-Host "1부터 $($files.Count)까지의 번호를 입력하세요."
+  }
+}
+
+if (-not $Style) { $Style = if ($Uninstall) { $defaultStyle } else { Select-Style } }
 $styleFile = Join-Path $rootDir "output-styles\$Style.md"
 if (-not (Test-Path -LiteralPath $styleFile)) { throw "output-styles 폴더에 $Style.md가 없습니다." }
 $styleFiles = Get-ChildItem -LiteralPath (Join-Path $rootDir 'output-styles') -Filter *.md

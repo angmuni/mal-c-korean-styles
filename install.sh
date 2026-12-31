@@ -4,7 +4,8 @@
 set -euo pipefail
 
 rootDir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-styleName="mal-c-embedded-sw"
+styleName=""
+defaultStyle="mal-c-embedded-sw"
 mode="install"
 claudeDir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 codexDir="${CODEX_HOME:-$HOME/.codex}"
@@ -22,6 +23,48 @@ while [ $# -gt 0 ]; do
     *) fail "알 수 없는 옵션입니다: $1" ;;
   esac
 done
+# 지금 등록된 mal-c 스타일을 찾습니다. 없으면 기본 스타일을 돌려줍니다.
+findCurrentStyle() {
+  local current=""
+  if [ -f "$claudeDir/settings.json" ]; then
+    current="$(sed -n 's/.*"outputStyle"[[:space:]]*:[[:space:]]*"\(mal-c-[a-z0-9-]*\)".*/\1/p' "$claudeDir/settings.json" | head -n 1)"
+  fi
+  if [ -n "$current" ] && [ -f "$rootDir/output-styles/$current.md" ]; then
+    printf '%s' "$current"
+  else
+    printf '%s' "$defaultStyle"
+  fi
+}
+
+# 번호로 스타일을 고릅니다. curl | bash에서도 입력받도록 /dev/tty를 씁니다.
+chooseStyle() {
+  local names=() name index answer
+  styleName="$(findCurrentStyle)"
+  if ! { : < /dev/tty > /dev/tty; } 2>/dev/null; then return 0; fi
+  while IFS= read -r name; do names+=("$name"); done < <(
+    for name in "$rootDir"/output-styles/*.md; do basename "$name" .md; done | LC_ALL=C sort)
+  {
+    printf '설치할 스타일을 고르세요.\n'
+    index=1
+    for name in "${names[@]}"; do
+      printf '  %d) %s\n     %s\n' "$index" "$name" "$(sed -n 's/^description: *//p' "$rootDir/output-styles/$name.md" | head -n 1)"
+      index=$((index + 1))
+    done
+  } > /dev/tty
+  while true; do
+    printf '번호를 입력하세요. Enter만 누르면 %s 스타일을 설치합니다: ' "$styleName" > /dev/tty
+    IFS= read -r answer < /dev/tty || { printf '\n' > /dev/tty; return 0; }
+    case "$answer" in
+      "") return 0 ;;
+      [1-9]) if [ "$answer" -le "${#names[@]}" ]; then styleName="${names[$((answer - 1))]}"; return 0; fi ;;
+    esac
+    printf '1부터 %d까지의 번호를 입력하세요.\n' "${#names[@]}" > /dev/tty
+  done
+}
+
+if [ -z "$styleName" ]; then
+  if [ "$mode" = "install" ]; then chooseStyle; else styleName="$defaultStyle"; fi
+fi
 case "$styleName" in *[!a-z0-9-]*|"") fail "스타일 이름이 올바르지 않습니다: $styleName" ;; esac
 [ -f "$rootDir/output-styles/$styleName.md" ] || fail "output-styles 폴더에 $styleName.md가 없습니다."
 

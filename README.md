@@ -40,7 +40,9 @@ macOS, Linux:
 curl -fsSL https://github.com/angmuni/mal-c-korean-styles/releases/latest/download/get.sh | bash
 ```
 
-옵션을 붙일 때는 다음과 같이 실행합니다.
+실행하면 설치할 스타일을 번호로 고를 수 있습니다. 이미 설치한 사용자가 다시 실행하면 쓰고 있는 스타일이 기본값으로 표시되므로, Enter만 눌러 업데이트할 수 있습니다.
+
+번호를 고르지 않고 바로 설치하려면 스타일 이름을 옵션으로 붙입니다. 자동화 스크립트처럼 입력을 받을 수 없는 환경에서는 묻지 않고, 쓰고 있는 스타일이나 `mal-c-embedded-sw`를 설치합니다.
 
 ```powershell
 & ([scriptblock]::Create((irm https://github.com/angmuni/mal-c-korean-styles/releases/latest/download/get.ps1))) -Style mal-c-embedded-sw-explanatory
@@ -54,7 +56,7 @@ curl -fsSL https://github.com/angmuni/mal-c-korean-styles/releases/latest/downlo
 
 | 하려는 일 | Windows 옵션 | macOS, Linux 옵션 |
 |--|--|--|
-| Insight 설명이 있는 스타일을 설치합니다. | `-Style mal-c-embedded-sw-explanatory` | `--style mal-c-embedded-sw-explanatory` |
+| 묻지 않고 Insight 설명이 있는 스타일을 설치합니다. | `-Style mal-c-embedded-sw-explanatory` | `--style mal-c-embedded-sw-explanatory` |
 | 설치한 내용을 제거합니다. | `-Uninstall` | `--uninstall` |
 
 스크립트는 다음 내용을 바꿉니다.
