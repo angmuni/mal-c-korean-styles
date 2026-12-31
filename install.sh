@@ -69,6 +69,8 @@ if [ -z "$styleName" ]; then
   if [ "$mode" = "install" ]; then chooseStyle; else styleName="$defaultStyle"; fi
 fi
 case "$styleName" in *[!a-z0-9-]*|"") fail "스타일 이름이 올바르지 않습니다: $styleName" ;; esac
+# -explanatory 스타일은 원래 스타일과 짧은 버전을 함께 씁니다.
+shortFile="$rootDir/short/${styleName%-explanatory}.md"
 [ -f "$rootDir/output-styles/$styleName.md" ] || fail "output-styles 폴더에 $styleName.md가 없습니다."
 
 workDir="$(mktemp -d)"
@@ -162,7 +164,7 @@ fi
 mkdir -p "$claudeDir/output-styles" "$claudeDir/rules"
 updateSettings "$styleName"
 cp "$rootDir"/output-styles/*.md "$claudeDir/output-styles/"
-cp "$rootDir/short/mal-c-embedded-sw.md" "$claudeDir/rules/mal-c.md"
+cp "$shortFile" "$claudeDir/rules/mal-c.md"
 info "Claude Code: $styleName 스타일을 기본값으로 등록하고 rule을 설치했습니다."
 
 if [ -d "$codexDir" ]; then

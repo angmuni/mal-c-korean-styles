@@ -7,9 +7,20 @@ MAL-C는 "말씨"라고 읽습니다. AI가 대화와 문서에서 읽기 쉬운
 | 이름 | 설명 |
 |--|--|
 | `mal-c-embedded-sw` | 임베디드 SW 엔지니어가 한 번 읽고 이해할 수 있는 한국어로 답합니다. |
-| `mal-c-embedded-sw-explanatory` | 위 스타일에 더해, 왜 그렇게 구현했는지를 Insight 블록으로 설명합니다. |
+| `mal-c-sw` | 웹, 앱, 서버 등 여러 분야의 소프트웨어 엔지니어가 이해할 수 있는 한국어로 답합니다. |
+| `mal-c-office` | 개발 지식이 없는 직장 동료와 상사가 이해할 수 있게 답하고, 이메일, 보고서, 회의록을 씁니다. |
+| `mal-c-personal` | 일상적인 질문에 누구나 이해할 수 있는 쉬운 한국어로 답합니다. |
 
-두 번째 스타일에는 첫 번째 스타일의 규칙이 모두 들어 있으므로 하나만 설치합니다.
+이름 뒤에 `-explanatory`가 붙은 스타일은 같은 규칙에 더해, 이유를 Insight 블록으로 설명합니다.
+
+| 이름 | Insight 블록에서 설명하는 내용 |
+|--|--|
+| `mal-c-embedded-sw-explanatory` | 왜 그렇게 구현했는지 설명합니다. |
+| `mal-c-sw-explanatory` | 왜 그렇게 구현했는지 설명합니다. |
+| `mal-c-office-explanatory` | 문서와 자료를 왜 그렇게 정리하고 판단했는지 설명합니다. |
+| `mal-c-personal-explanatory` | 답의 이유와 원리, 알아 두면 도움이 되는 내용을 설명합니다. |
+
+스타일마다 필요한 규칙이 모두 들어 있으므로 하나만 골라서 설치합니다.
 
 ## 파일 형식 고르기
 
@@ -22,7 +33,7 @@ MAL-C는 "말씨"라고 읽습니다. AI가 대화와 문서에서 읽기 쉬운
 | `skills/` | 필요할 때 불러 쓰는 스킬 |
 | `short/` | 글자 수 제한이 있는 맞춤 지침 (1,500자 이하) |
 
-`short/`에는 `mal-c-embedded-sw`만 있습니다.
+`short/`에는 `-explanatory`가 없는 이름만 있습니다. `-explanatory` 스타일은 이름이 같은 원래 스타일의 짧은 버전을 함께 쓰며, 짧은 버전에는 Insight 설명이 없습니다.
 
 ## 스크립트로 설치하기 (권장)
 
@@ -67,7 +78,7 @@ curl -fsSL https://github.com/angmuni/mal-c-korean-styles/releases/latest/downlo
 |--|--|--|--|
 | Claude Code | `output-styles/` | `~/.claude/output-styles/mal-c-*.md` | 모든 스타일 파일을 복사합니다. |
 | Claude Code | 없음 | `~/.claude/settings.json` | 고른 스타일의 이름을 `outputStyle` 값으로 등록합니다. |
-| Claude Code | `short/` | `~/.claude/rules/mal-c.md` | 짧은 버전을 rule로 복사합니다. |
+| Claude Code | `short/` | `~/.claude/rules/mal-c.md` | 고른 스타일의 짧은 버전을 rule로 복사합니다. |
 | Codex | `instructions/` | `~/.codex/AGENTS.md` | 고른 스타일의 전문을 파일 끝에 추가합니다. |
 | Antigravity, Gemini CLI | `instructions/` | `~/.gemini/GEMINI.md` | 고른 스타일의 전문을 파일 끝에 추가합니다. |
 
@@ -88,7 +99,7 @@ macOS와 Linux에서 `settings.json`이 이미 있으면 `jq`, `node`, `python3`
 
 다음 경우에는 지침이 일부만 적용되거나 적용되지 않을 수 있습니다.
 
-- **Antigravity에서 `GEMINI.md`가 24,000바이트를 넘는 경우:** Antigravity가 넘는 부분을 잘라 냅니다. MAL-C 전문은 약 14,300~16,000바이트이므로, 기존 내용이 8,000바이트를 넘으면 제한을 넘을 수 있습니다. 설치한 뒤 제한을 넘으면 스크립트가 경고를 표시합니다.
+- **Antigravity에서 `GEMINI.md`가 24,000바이트를 넘는 경우:** Antigravity가 넘는 부분을 잘라 냅니다. MAL-C 전문은 스타일에 따라 최대 약 16,000바이트이므로, 기존 내용이 8,000바이트를 넘으면 제한을 넘을 수 있습니다. 설치한 뒤 제한을 넘으면 스크립트가 경고를 표시합니다.
 - **Gemini CLI의 지침 파일 이름을 바꾼 경우:** 스크립트는 Gemini CLI 설정에서 바꾼 파일 이름을 확인하지 않습니다. 이때는 `instructions/`의 내용을 실제로 쓰는 파일에 직접 넣으세요.
 
 ChatGPT, Claude 앱, Gemini 앱은 스크립트로 설치할 수 없습니다. 휴대폰 앱도 마찬가지이므로 아래 방법으로 직접 넣어야 합니다.
@@ -119,19 +130,19 @@ ChatGPT, Claude 앱, Gemini 앱은 스크립트로 설치할 수 없습니다. �
 
 1. 설정의 "개인 맞춤 설정"에서 "사용자 지정 지침"을 찾습니다.
 2. ChatGPT 항목의 "편집" 버튼을 누릅니다. 휴대폰 앱에서는 설정의 "Customize ChatGPT"에서 "Custom Instructions"를 엽니다.
-3. `short/mal-c-embedded-sw.md`의 내용을 붙여 넣고 저장합니다. 이미 쓰는 지침이 있으면 그 아래에 붙여 넣습니다.
+3. `short/`에서 고른 스타일의 내용을 붙여 넣고 저장합니다. 이미 쓰는 지침이 있으면 그 아래에 붙여 넣습니다.
 
 무료와 Go 요금제에서는 1,500자, Plus 이상에서는 5,000자까지 저장할 수 있습니다. 메뉴 이름은 앱 버전에 따라 다를 수 있습니다.
 
 ### Claude 앱
 
-- **모든 대화에 적용:** 설정의 Instructions에 `short/mal-c-embedded-sw.md`의 내용을 붙여 넣습니다.
+- **모든 대화에 적용:** 설정의 Instructions에 `short/`에서 고른 스타일의 내용을 붙여 넣습니다.
 - **프로젝트에만 적용:** 프로젝트 지침에 `instructions/`에서 고른 파일의 내용을 붙여 넣습니다.
 - **스킬로 사용:** `skills/`에서 고른 폴더를 폴더째 zip으로 압축해서 올립니다. 코드 실행 기능이 켜져 있어야 합니다.
 
 ### Gemini 앱
 
-- **모든 대화에 적용:** 설정의 Personal Intelligence에서 Instructions for Gemini를 열고, `short/mal-c-embedded-sw.md`의 내용을 붙여 넣습니다. 공식 문서에는 글자 수 제한이 나오지 않습니다. 저장되지 않으면 내용을 나누어 넣으세요.
+- **모든 대화에 적용:** 설정의 Personal Intelligence에서 Instructions for Gemini를 열고, `short/`에서 고른 스타일의 내용을 붙여 넣습니다. 공식 문서에는 글자 수 제한이 나오지 않습니다. 저장되지 않으면 내용을 나누어 넣으세요.
 - **스킬로 사용:** Customize의 Skills에서 고른 스타일의 `SKILL.md`를 올립니다. zip으로 올릴 때는 `SKILL.md`가 zip의 최상위에 있어야 합니다.
 
 ## 스타일 추가하기
@@ -139,8 +150,9 @@ ChatGPT, Claude 앱, Gemini 앱은 스크립트로 설치할 수 없습니다. �
 `output-styles/`의 파일이 원본입니다. `instructions/`와 `skills/`는 스크립트가 원본에서 만들어 내므로 직접 고치지 않습니다.
 
 1. `output-styles/`에 `mal-c-독자.md` 파일을 추가합니다. 프론트매터의 `name`은 파일 이름과 똑같이 적습니다.
-2. 짧은 버전이 필요하면 `short/`에 1,500자 이하로 직접 작성합니다.
-3. Node.js가 설치된 환경에서 `node scripts/build.mjs`를 실행합니다. 글자 수나 파일 크기가 제한을 넘으면 오류가 표시됩니다.
+2. `short/`에 이름이 같은 짧은 버전을 1,500자 이하로 작성합니다. Claude Code에 rule로 설치되는 내용입니다.
+3. Insight 설명을 더한 스타일이 필요하면 `mal-c-독자-explanatory.md`를 만듭니다. Insight 설명 뒤에는 원래 스타일의 본문을 그대로 넣습니다. 두 본문이 다르면 다음 단계에서 오류가 표시됩니다.
+4. Node.js가 설치된 환경에서 `node scripts/build.mjs`를 실행합니다. 글자 수나 파일 크기가 제한을 넘으면 오류가 표시됩니다.
 
 설치 방법은 2026년 12월 31일에 각 도구의 문서를 기준으로 확인했습니다. 도구가 업데이트되면 메뉴 이름이나 경로가 달라질 수 있습니다.
 

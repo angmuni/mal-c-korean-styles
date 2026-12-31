@@ -103,6 +103,8 @@ function Select-Style {
 
 if (-not $Style) { $Style = if ($Uninstall) { $defaultStyle } else { Select-Style } }
 $styleFile = Join-Path $rootDir "output-styles\$Style.md"
+# -explanatory 스타일은 원래 스타일과 짧은 버전을 함께 씁니다.
+$shortFile = Join-Path $rootDir "short\$($Style -replace '-explanatory$', '').md"
 if (-not (Test-Path -LiteralPath $styleFile)) { throw "output-styles 폴더에 $Style.md가 없습니다." }
 $styleFiles = Get-ChildItem -LiteralPath (Join-Path $rootDir 'output-styles') -Filter *.md
 $geminiFiles = @($geminiDirs | ForEach-Object { [IO.Path]::Combine($_, 'GEMINI.md') })
@@ -126,7 +128,7 @@ if ($Uninstall) {
 foreach ($name in 'output-styles', 'rules') { New-Item -ItemType Directory -Force -Path (Join-Path $claudeDir $name) | Out-Null }
 Update-Settings $Style
 $styleFiles | Copy-Item -Destination (Join-Path $claudeDir 'output-styles') -Force
-Copy-Item -LiteralPath (Join-Path $rootDir 'short\mal-c-embedded-sw.md') -Destination (Join-Path $claudeDir 'rules\mal-c.md') -Force
+Copy-Item -LiteralPath $shortFile -Destination (Join-Path $claudeDir 'rules\mal-c.md') -Force
 Write-Host "Claude Code: $Style 스타일을 기본값으로 등록하고 rule을 설치했습니다."
 
 $instructionFile = Join-Path $rootDir "instructions\$Style.md"

@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -33,6 +33,12 @@ function listMarkdown(dirName) {
 for (const fileName of listMarkdown("output-styles")) {
   const { name, description, body } = parseStyle(join(rootDir, "output-styles", fileName));
   if (`${name}.md` !== fileName) throw new Error(`${fileName}: 파일 이름과 name(${name})을 똑같이 맞추세요.`);
+  const shortPath = join(rootDir, "short", `${name.replace(/-explanatory$/, "")}.md`);
+  if (!existsSync(shortPath)) throw new Error(`${fileName}: 짧은 버전이 없습니다. ${shortPath} 파일을 만드세요.`);
+  const baseName = name.replace(/-explanatory$/, "");
+  if (baseName !== name && !body.endsWith(parseStyle(join(rootDir, "output-styles", `${baseName}.md`)).body)) {
+    throw new Error(`${fileName}: ${baseName}.md와 규칙이 다릅니다. Insight 설명 뒤의 내용을 똑같이 맞추세요.`);
+  }
   const byteCount = Buffer.byteLength(body, "utf8");
   if (byteCount > fullMaxBytes) {
     throw new Error(`${fileName}: 본문이 ${byteCount}바이트입니다. ${fullMaxBytes}바이트 이하로 줄이세요.`);
