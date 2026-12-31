@@ -13,7 +13,7 @@ MAL-C는 "말씨"라고 읽습니다. AI가 대화와 문서에서 읽기 쉬운
 
 ## 파일 형식 고르기
 
-같은 스타일을 도구에 맞게 네 가지 형식으로 제공합니다.
+같은 스타일을 도구에 맞게 네 가지 형식으로 제공합니다. 아래 폴더는 저장소 안에 있는 원본이며, 설치되는 위치는 "설치 위치" 절에 있습니다.
 
 | 폴더 | 쓰는 곳 |
 |--|--|
@@ -59,19 +59,37 @@ curl -fsSL https://github.com/angmuni/mal-c-korean-styles/releases/latest/downlo
 | 묻지 않고 Insight 설명이 있는 스타일을 설치합니다. | `-Style mal-c-embedded-sw-explanatory` | `--style mal-c-embedded-sw-explanatory` |
 | 설치한 내용을 제거합니다. | `-Uninstall` | `--uninstall` |
 
-스크립트는 다음 내용을 바꿉니다.
+### 설치 위치
 
-| 도구 | 바꾸는 내용 |
-|--|--|
-| Claude Code | `~/.claude/settings.json`의 `outputStyle`에 스타일을 등록하고, 짧은 버전을 `~/.claude/rules/mal-c.md`에 rule로 넣습니다. |
-| Codex | `~/.codex/AGENTS.md`에 전문을 넣습니다. 내용이 있는 `AGENTS.override.md`가 있으면 그 파일에 넣습니다. |
-| Antigravity, Gemini CLI | `~/.gemini/GEMINI.md`에 전문을 넣습니다. |
+사용자 홈 폴더 아래에 설치하므로 모든 프로젝트에 적용됩니다. `~`는 홈 폴더이고, Windows에서는 `C:\Users\사용자이름`입니다. 예를 들어 `~/.claude/rules/mal-c.md`는 Windows에서 `C:\Users\사용자이름\.claude\rules\mal-c.md`입니다.
 
-기존 내용은 지우지 않으며, 처음 바꾸기 전에 `*.mal-c.bak` 파일로 백업합니다. 다시 실행하면 MAL-C 구역만 새 내용으로 바뀝니다. 설치되지 않은 도구는 건너뜁니다. macOS와 Linux에서 `settings.json`이 이미 있으면 `jq`, `node`, `python3` 중 하나가 필요합니다.
+| 도구 | 저장소의 원본 | 설치되는 파일 | 설치하는 방식 |
+|--|--|--|--|
+| Claude Code | `output-styles/` | `~/.claude/output-styles/mal-c-*.md` | 모든 스타일 파일을 복사합니다. |
+| Claude Code | 없음 | `~/.claude/settings.json` | 고른 스타일의 이름을 `outputStyle` 값으로 등록합니다. |
+| Claude Code | `short/` | `~/.claude/rules/mal-c.md` | 짧은 버전을 rule로 복사합니다. |
+| Codex | `instructions/` | `~/.codex/AGENTS.md` | 고른 스타일의 전문을 파일 끝에 추가합니다. |
+| Antigravity, Gemini CLI | `instructions/` | `~/.gemini/GEMINI.md` | 고른 스타일의 전문을 파일 끝에 추가합니다. |
+
+`instructions/` 폴더 자체는 설치되지 않고, 그 안의 내용만 위 파일에 들어갑니다. `skills/`는 스크립트가 설치하지 않으므로, 스킬로 쓰려면 아래 "직접 설치하기"를 따르세요.
+
+- **설치하지 않는 경우:** `~/.codex`나 `~/.gemini` 폴더가 없으면 그 도구는 건너뜁니다. 도구를 나중에 설치했다면 설치 명령을 다시 실행하세요.
+- **기존 내용:** 지우지 않습니다. `settings.json`, `AGENTS.md`, `GEMINI.md`가 이미 있으면 처음 바꾸기 전에 같은 폴더에 `settings.json.mal-c.bak`처럼 백업합니다.
+- **추가한 부분:** `AGENTS.md`와 `GEMINI.md`에서는 `<!-- mal-c:start -->`와 `<!-- mal-c:end -->` 사이가 추가한 내용입니다. 다시 설치하면 이 부분만 바뀝니다.
+- **Codex의 다른 파일:** 내용이 있는 `~/.codex/AGENTS.override.md`가 있으면 Codex가 `AGENTS.md`를 읽지 않으므로, 그 파일에 추가합니다.
+- **폴더를 바꾼 경우:** 환경 변수 `CLAUDE_CONFIG_DIR`이나 `CODEX_HOME`을 설정했으면 `~/.claude`나 `~/.codex` 대신 그 폴더에 설치합니다.
+- **제거할 때:** 위에서 만들거나 추가한 내용을 지우고, 백업 파일은 남겨 둡니다.
+
+macOS와 Linux에서 `settings.json`이 이미 있으면 `jq`, `node`, `python3` 중 하나가 필요합니다.
 
 ### 적용 범위와 한계
 
 이 방식은 스킬과 달리 AI가 불러올지 판단하지 않고, 도구를 시작할 때마다 지침을 읽습니다. 다만 AI가 모든 문장에서 규칙을 지킨다고 보장하지는 못합니다. 프로젝트의 `.claude/settings.json`이나 `.claude/settings.local.json`에 다른 `outputStyle`이 있으면 그 설정이 우선합니다. 이때도 rule로 넣은 짧은 버전은 함께 적용됩니다.
+
+다음 경우에는 지침이 일부만 적용되거나 적용되지 않을 수 있습니다.
+
+- **Antigravity에서 `GEMINI.md`가 24,000바이트를 넘는 경우:** Antigravity가 넘는 부분을 잘라 냅니다. MAL-C 전문은 약 14,300~16,000바이트이므로, 기존 내용이 8,000바이트를 넘으면 설치한 뒤 파일 크기를 확인하세요.
+- **Gemini CLI의 폴더나 파일 이름을 바꾼 경우:** 스크립트는 환경 변수 `GEMINI_CLI_HOME`과 Gemini CLI 설정에서 바꾼 지침 파일 이름을 확인하지 않습니다. 이때는 `instructions/`의 내용을 실제로 쓰는 파일에 직접 넣으세요.
 
 ChatGPT, Claude 앱, Gemini 앱은 스크립트로 설치할 수 없습니다. 휴대폰 앱도 마찬가지이므로 아래 방법으로 직접 넣어야 합니다.
 
@@ -99,7 +117,11 @@ ChatGPT, Claude 앱, Gemini 앱은 스크립트로 설치할 수 없습니다. �
 
 ### ChatGPT
 
-설정의 개인 맞춤 설정에서 맞춤 지침을 열고, `short/mal-c-embedded-sw.md`의 내용을 붙여 넣습니다. 맞춤 지침은 무료와 Go 요금제에서 1,500자, Plus 이상에서 5,000자까지 저장할 수 있습니다.
+1. 설정의 "개인 맞춤 설정"에서 "사용자 지정 지침"을 찾습니다.
+2. ChatGPT 항목의 "편집" 버튼을 누릅니다. 휴대폰 앱에서는 설정의 "Customize ChatGPT"에서 "Custom Instructions"를 엽니다.
+3. `short/mal-c-embedded-sw.md`의 내용을 붙여 넣고 저장합니다. 이미 쓰는 지침이 있으면 그 아래에 붙여 넣습니다.
+
+무료와 Go 요금제에서는 1,500자, Plus 이상에서는 5,000자까지 저장할 수 있습니다. 메뉴 이름은 앱 버전에 따라 다를 수 있습니다.
 
 ### Claude 앱
 
